@@ -112,22 +112,9 @@ export const finderController = {
         : request.query.certifiedIn
           ? [request.query.certifiedIn]
           : []
-      const fuelsAllowed = Array.isArray(request.query.fuelsAllowed)
-        ? request.query.fuelsAllowed
-        : request.query.fuelsAllowed
-          ? [request.query.fuelsAllowed]
-          : []
-      const applianceType = Array.isArray(request.query.applianceType)
-        ? request.query.applianceType
-        : request.query.applianceType
-          ? [request.query.applianceType]
-          : []
-
       const result = await searchAppliances({
         query: sanitizedSearchQuery,
         certifiedIn,
-        fuelsAllowed,
-        applianceType,
         page: currentPage,
         limit: ITEMS_PER_PAGE
       })
@@ -160,9 +147,7 @@ export const finderController = {
     const showManufacturerAddress =
       type === 'appliances' &&
       sanitizedSearchQuery === '' &&
-      !request.query.certifiedIn &&
-      !request.query.fuelsAllowed &&
-      !request.query.applianceType
+      !request.query.certifiedIn
 
     handleTranslationAndCase(
       type,
@@ -202,8 +187,6 @@ export const finderController = {
       ITEMS_PER_PAGE,
       selectedFilters: filterState.selectedFilters,
       certifiedInOptions: filterState.certifiedInOptions,
-      fuelsAllowedOptions: filterState.fuelsAllowedOptions,
-      applianceTypeOptions: filterState.applianceTypeOptions,
       showManufacturerAddress
     })
   }

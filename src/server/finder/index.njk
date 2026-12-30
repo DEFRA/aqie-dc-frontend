@@ -88,7 +88,7 @@
 
           {%- set filterOptionsHtml %}
             {{ govukDetails({
-              summaryText: authorisedIn,
+              summaryText: certifiedIn,
               open: false,
               html: govukCheckboxes({
                 idPrefix: "certifiedIn",
@@ -133,7 +133,7 @@
                 <p class="govuk-body">
                   {{ manufacturedBy }} {{ pageSpecificRecord.companyName }}{% if showManufacturerAddress and pageSpecificRecord.manufacturerAddress %}, {{ pageSpecificRecord.manufacturerAddress }}{% endif %}
                 </p>
-                <p class="govuk-body-s govuk-!-margin-bottom-1">{{ authorisedIn }}: {{ pageSpecificRecord.certifiedIn }}</p>
+                <p class="govuk-body-s govuk-!-margin-bottom-1">{{ certifiedIn }}: {{ pageSpecificRecord.certifiedIn }}</p>
                 <p class="govuk-body-s govuk-!-margin-bottom-1">{{ fuelsAllowed }}: {{ pageSpecificRecord.items }}</p>
                 <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
               </li>
@@ -151,7 +151,7 @@
               </h3>
               <p class="govuk-body"><strong>{{manufacturedBy}} {{ pageSpecificRecord.companyName }}</strong></p>
               <p class="govuk-body">{{fuelID}}: {{ pageSpecificRecord.id }}</p>
-              <p class="govuk-body">{{authorisedIn}}: {{ pageSpecificRecord.certifiedIn }}</p>
+              <p class="govuk-body">{{certifiedIn}}: {{ pageSpecificRecord.certifiedIn }}</p>
             </div>
             <hr class="govuk-section-break govuk-section-break--visible">
           {% endfor %}

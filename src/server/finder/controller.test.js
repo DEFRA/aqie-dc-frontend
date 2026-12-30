@@ -30,15 +30,10 @@ vi.mock('./content.js', () => ({
   }
 }))
 vi.mock('./filters.js', () => ({
-  applyFinderFilters: vi.fn((records) => records),
   buildFinderFilterState: vi.fn(() => ({
     selectedCertifiedIn: 'GB',
-    selectedFuelsAllowed: ['Wood'],
-    selectedApplianceType: 'Boiler',
     selectedFilters: { a: 1 },
-    certifiedInOptions: ['GB', 'Wales'],
-    fuelsAllowedOptions: ['Wood', 'Peat'],
-    applianceTypeOptions: ['Boiler', 'Oven']
+    certifiedInOptions: ['GB', 'Wales']
   }))
 }))
 
@@ -47,17 +42,13 @@ const makeRequest = ({
   language = 'en',
   page = '1',
   search = '',
-  certifiedIn = '',
-  fuelsAllowed = '',
-  applianceType = ''
+  certifiedIn = ''
 } = {}) => ({
   params: { type, language },
   query: {
     page,
     search,
-    ...(certifiedIn && { certifiedIn }),
-    ...(fuelsAllowed && { fuelsAllowed }),
-    ...(applianceType && { applianceType })
+    ...(certifiedIn && { certifiedIn })
   },
   path: `/finder/${type}/${language}`
 })
@@ -81,7 +72,6 @@ describe('finderController – appliances', () => {
 
     const request = makeRequest({
       certifiedIn: 'england',
-      fuelsAllowed: 'wood logs',
       search: 'boiler'
     })
     const h = makeH()
@@ -91,8 +81,6 @@ describe('finderController – appliances', () => {
     expect(searchAppliances).toHaveBeenCalledWith({
       query: 'boiler',
       certifiedIn: ['england'],
-      fuelsAllowed: ['wood logs'],
-      applianceType: [],
       page: 1,
       limit: 10
     })
@@ -112,17 +100,13 @@ describe('finderController – appliances', () => {
 
     const request = makeRequest()
     request.query.certifiedIn = ['england', 'wales']
-    request.query.fuelsAllowed = ['wood logs', 'peat']
-    request.query.applianceType = ['boiler']
     const h = makeH()
 
     await finderController.handler(request, h)
 
     expect(searchAppliances).toHaveBeenCalledWith(
       expect.objectContaining({
-        certifiedIn: ['england', 'wales'],
-        fuelsAllowed: ['wood logs', 'peat'],
-        applianceType: ['boiler']
+        certifiedIn: ['england', 'wales']
       })
     )
   })

@@ -2,7 +2,6 @@ import { finderContent } from './content.js'
 import { lookupData } from '../common/content.js'
 // Build filter options with checked status
 const getFilterOptions = (category, language, selectedValues = []) => {
-  console.log('getFilterOptions', category, language, selectedValues)
   return lookupData[category].map((item) => ({
     value: item.key,
     text: item[language],
@@ -63,29 +62,13 @@ const buildSelectedFilters = ({
   query,
   searchQuery,
   certifiedInOptions,
-  fuelsAllowedOptions,
-  applianceTypeOptions,
-  selectedCertifiedIn,
-  selectedFuelsAllowed,
-  selectedApplianceType
+  selectedCertifiedIn
 }) => {
   const certifiedInSelectedItems = buildSelectedItems(
     certifiedInOptions,
     selectedCertifiedIn,
     query,
     'certifiedIn'
-  )
-  const fuelsAllowedSelectedItems = buildSelectedItems(
-    fuelsAllowedOptions,
-    selectedFuelsAllowed,
-    query,
-    'fuelsAllowed'
-  )
-  const applianceTypeSelectedItems = buildSelectedItems(
-    applianceTypeOptions,
-    selectedApplianceType,
-    query,
-    'applianceType'
   )
   const content = finderContent[type][language]
   const categories = []
@@ -104,20 +87,8 @@ const buildSelectedFilters = ({
   }
   if (certifiedInSelectedItems.length > 0) {
     categories.push({
-      heading: { text: content.authorisedInCategory ?? content.authorisedIn },
+      heading: { text: content.certifiedInCategory ?? content.certifiedIn },
       items: certifiedInSelectedItems
-    })
-  }
-  if (fuelsAllowedSelectedItems.length > 0) {
-    categories.push({
-      heading: { text: content.fuelsAllowed },
-      items: fuelsAllowedSelectedItems
-    })
-  }
-  if (applianceTypeSelectedItems.length > 0) {
-    categories.push({
-      heading: { text: content.applianceType },
-      items: applianceTypeSelectedItems
     })
   }
 
@@ -141,22 +112,10 @@ export const buildFinderFilterState = ({
   searchQuery = ''
 }) => {
   const selectedCertifiedIn = getSelectedValues(query.certifiedIn)
-  const selectedFuelsAllowed = getSelectedValues(query.fuelsAllowed)
-  const selectedApplianceType = getSelectedValues(query.applianceType)
   const certifiedInOptions = getFilterOptions(
     'countries',
     language,
     selectedCertifiedIn
-  )
-  const fuelsAllowedOptions = getFilterOptions(
-    'fuels',
-    language,
-    selectedFuelsAllowed
-  )
-  const applianceTypeOptions = getFilterOptions(
-    'applianceTypes',
-    language,
-    selectedApplianceType
   )
   const selectedFilters = buildSelectedFilters({
     type,
@@ -164,74 +123,11 @@ export const buildFinderFilterState = ({
     query,
     searchQuery,
     certifiedInOptions,
-    fuelsAllowedOptions,
-    applianceTypeOptions,
-    selectedCertifiedIn,
-    selectedFuelsAllowed,
-    selectedApplianceType
+    selectedCertifiedIn
   })
   return {
     selectedCertifiedIn,
-    selectedFuelsAllowed,
-    selectedApplianceType,
     selectedFilters,
-    certifiedInOptions,
-    fuelsAllowedOptions,
-    applianceTypeOptions
+    certifiedInOptions
   }
-}
-// Filter results based on selected filters
-export const applyFinderFilters = (totalResponse, selectedFilterValues) => {
-  const {
-    selectedCertifiedIn = [],
-    selectedFuelsAllowed = [],
-    selectedApplianceType = []
-  } = selectedFilterValues
-
-  let filteredResponse = totalResponse
-
-  if (selectedCertifiedIn.length > 0) {
-    filteredResponse = filteredResponse.filter(
-      (item) =>
-        item.authorisedIn &&
-        selectedCertifiedIn.some((value) =>
-          Array.isArray(item.authorisedIn)
-            ? item.authorisedIn.includes(value)
-            : String(item.authorisedIn) === value
-        )
-    )
-  }
-
-  if (selectedFuelsAllowed.length > 0) {
-    filteredResponse = filteredResponse.filter((item) => {
-      if (!item.fuels) {
-        return false
-      }
-      const fuels = new Set(
-        String(item.fuels)
-          .split(',')
-          .map((fuel) => fuel.trim())
-      )
-      return selectedFuelsAllowed.some((value) => fuels.has(value))
-    })
-  }
-
-  if (selectedApplianceType.length > 0) {
-    filteredResponse = filteredResponse.filter((item) => {
-      if (Array.isArray(item.type)) {
-        throw new TypeError('appliance type must be a string')
-      }
-      if (!item.type) {
-        return false
-      }
-      if (Array.isArray(item.type)) {
-        return selectedApplianceType.some((value) =>
-          item.type.includes((t) => t === value)
-        )
-      }
-      return selectedApplianceType.includes(String(item.type))
-    })
-  }
-
-  return filteredResponse
 }

@@ -67,13 +67,12 @@ const buildApplianceContent = (language, t) => ({
   searchCategory: t('Search term:'),
   removeSearchText: t('Remove this search term'),
   selectedFiltersHeading: t('Search and filters'),
-  authorisedInCategory: t('Certified for use in:'),
+  certifiedInCategory: t('Certified for use in:'),
   filterByCountry: t('Filter by country (optional)'),
   applyFilter: t('Apply filter'),
   manufacturedBy: t('Manufactured by'),
   fuelsAllowed: t('Fuels allowed'),
-  applianceType: t('Appliance type'),
-  authorisedIn: t('Certified for use in'),
+  certifiedIn: t('Certified for use in'),
   noResultsHeading: t(
     'No results found. Check your search terms and applied filters.'
   ),
@@ -121,7 +120,7 @@ export const finderContent = {
       ],
       manufacturedBy: 'Manufactured by',
       fuelID: 'Fuels ID',
-      authorisedIn: 'Certified in',
+      certifiedIn: 'Certified in',
       noResultsHeading:
         'No results found. Check your search terms and applied filters.',
       noResultsDetail:
@@ -160,7 +159,7 @@ export const finderContent = {
       ],
       manufacturedBy: 'Manufactured by--CY',
       fuelID: 'Fuels ID--CY',
-      authorisedIn: 'Certified in--CY',
+      certifiedIn: 'Certified in--CY',
       noResultsHeading:
         'No results found. Check your search terms and applied filters.--CY',
       noResultsDetail:
