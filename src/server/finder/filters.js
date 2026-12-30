@@ -61,6 +61,7 @@ const buildSelectedFilters = ({
   type,
   language,
   query,
+  searchQuery,
   certifiedInOptions,
   fuelsAllowedOptions,
   applianceTypeOptions,
@@ -86,29 +87,46 @@ const buildSelectedFilters = ({
     query,
     'applianceType'
   )
+  const content = finderContent[type][language]
   const categories = []
+  // The appliance finder shows the search term alongside filters in the grey box
+  if (type === 'appliances' && searchQuery) {
+    categories.push({
+      heading: { text: content.searchCategory },
+      items: [
+        {
+          href: `?${buildQueryStringWithoutValue('search', query.search, query)}`,
+          text: searchQuery,
+          removeText: content.removeSearchText
+        }
+      ]
+    })
+  }
   if (certifiedInSelectedItems.length > 0) {
     categories.push({
-      heading: { text: finderContent[type][language].authorisedIn },
+      heading: { text: content.authorisedInCategory ?? content.authorisedIn },
       items: certifiedInSelectedItems
     })
   }
   if (fuelsAllowedSelectedItems.length > 0) {
     categories.push({
-      heading: { text: finderContent[type][language].fuelsAllowed },
+      heading: { text: content.fuelsAllowed },
       items: fuelsAllowedSelectedItems
     })
   }
   if (applianceTypeSelectedItems.length > 0) {
     categories.push({
-      heading: { text: finderContent[type][language].applianceType },
+      heading: { text: content.applianceType },
       items: applianceTypeSelectedItems
     })
   }
 
   return {
+    ...(content.selectedFiltersHeading && {
+      heading: { text: content.selectedFiltersHeading }
+    }),
     clearLink: {
-      text: finderContent[type][language].clearFilters,
+      text: content.clearFilters,
       href: `/finder/${type}/${language}`
     },
     categories
@@ -116,7 +134,12 @@ const buildSelectedFilters = ({
 }
 
 // Build filter state (selected filter values and checkboxoptions) for finder page
-export const buildFinderFilterState = ({ query, type, language }) => {
+export const buildFinderFilterState = ({
+  query,
+  type,
+  language,
+  searchQuery = ''
+}) => {
   const selectedCertifiedIn = getSelectedValues(query.certifiedIn)
   const selectedFuelsAllowed = getSelectedValues(query.fuelsAllowed)
   const selectedApplianceType = getSelectedValues(query.applianceType)
@@ -139,6 +162,7 @@ export const buildFinderFilterState = ({ query, type, language }) => {
     type,
     language,
     query,
+    searchQuery,
     certifiedInOptions,
     fuelsAllowedOptions,
     applianceTypeOptions,

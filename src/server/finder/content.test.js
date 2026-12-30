@@ -18,28 +18,42 @@ describe('finderContent', async () => {
   // Import after mocks are set up
   const { finderContent } = await import('./content.js')
 
-  it('exposes appliances/en content with resolved config links', () => {
+  it('exposes the redesigned appliances/en content with config-driven links', () => {
     const c = finderContent.appliances.en
-    expect(c.pageTitle).toMatch(/Find certified appliances/i)
-    expect(c.heading).toMatch(/Find certified appliances/i)
-    expect(Array.isArray(c.descriptions)).toBe(true)
+    const linkOf = (segments, text) =>
+      segments.find((segment) => segment.text === text)?.href
 
-    // First two description blocks use config-driven links
-    expect(c.descriptions[0].linkHref).toBe(
+    expect(c.heading).toBe(
+      'Check if a stove or other solid fuel appliance is certified for use in smoke control areas'
+    )
+    expect(c.department.href).toBe(
       'https://www.gov.uk/government/organisations/department-for-environment-food-rural-affairs'
     )
-    expect(c.descriptions[1].linkHref).toBe(
+    expect(c.lastUpdatedDate).toBe('14 January 2026')
+    expect(linkOf(c.introParagraph, 'smoke control areas')).toBe(
       'https://www.gov.uk/smoke-control-area-rules'
     )
-
-    // Navigation link between finder types is static
-    const last = c.descriptions.at(-1)
-    expect(last.linkHref).toBe('/finder/fuels/en')
-    expect(c.noResultsHeading).toBe(
-      'No results found. Check your search terms and applied filters.'
+    expect(linkOf(c.introOptions[0], 'certified fuel')).toBe('/finder/fuels/en')
+    expect(linkOf(c.fuelGuidanceParagraph, '20% moisture or less')).toBe(
+      'https://www.readytoburn.org/consumers/advice-hub/measuring-firewood-moisture-content/'
     )
-    expect(c.noResultsDetail).toBe(
-      "If an appliance doesn't appear on this list, it is not certified for use in smoke control areas."
+    expect(linkOf(c.fuelGuidanceParagraph, 'Ready to Burn')).toBe(
+      'https://www.readytoburn.org/'
+    )
+    expect(
+      linkOf(
+        c.certificationParagraph,
+        'Learn more about appliance certification'
+      )
+    ).toBe('/legal-basis-for-appliances/en')
+    expect(c.clearFilters).toBe('Clear search and filters')
+  })
+
+  it('links appliances/cy content to Welsh internal pages', () => {
+    const c = finderContent.appliances.cy
+    expect(c.introOptions[0][1].href).toBe('/finder/fuels/cy')
+    expect(c.certificationParagraph[1].href).toBe(
+      '/legal-basis-for-appliances/cy'
     )
   })
 

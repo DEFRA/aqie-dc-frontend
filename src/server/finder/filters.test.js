@@ -61,13 +61,53 @@ describe('finder filters – certifiedIn, fuels, applianceType', () => {
     })
 
     const cat = state.selectedFilters.categories.find(
-      (c) => c.heading.text === 'Certified in'
+      (c) => c.heading.text === 'Certified for use in:'
     )
 
     expect(cat.items[0].href).toContain('certifiedIn=wales')
     expect(cat.items[0].href).toContain('search=term')
     expect(cat.items[0].href).toContain('fuelsAllowed=wood%20chips')
     expect(cat.items[0].href).toContain('applianceType=boiler')
+  })
+
+  it('shows the appliance search term in the grey box with a removal link', () => {
+    const state = buildFinderFilterState({
+      query: { search: 'arrow', certifiedIn: 'england', page: '2' },
+      type: 'appliances',
+      language: 'en',
+      searchQuery: 'arrow'
+    })
+
+    const [searchCategory, countryCategory] = state.selectedFilters.categories
+    expect(state.selectedFilters.heading).toEqual({
+      text: 'Search and filters'
+    })
+    expect(searchCategory.heading.text).toBe('Search term:')
+    expect(searchCategory.items).toEqual([
+      {
+        text: 'arrow',
+        href: '?certifiedIn=england&page=2',
+        removeText: 'Remove this search term'
+      }
+    ])
+    expect(countryCategory.heading.text).toBe('Certified for use in:')
+    expect(countryCategory.items[0].text).toBe('England')
+    expect(state.selectedFilters.clearLink).toEqual({
+      text: 'Clear search and filters',
+      href: '/finder/appliances/en'
+    })
+  })
+
+  it('does not add a search category for fuels', () => {
+    const state = buildFinderFilterState({
+      query: { search: 'coal' },
+      type: 'fuels',
+      language: 'en',
+      searchQuery: 'coal'
+    })
+
+    expect(state.selectedFilters.categories).toEqual([])
+    expect(state.selectedFilters.heading).toBeUndefined()
   })
 
   it('filters by certifiedIn / fuels / applianceType combined', () => {

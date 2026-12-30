@@ -488,9 +488,7 @@ describe('searchAppliances', () => {
     })
 
     const url = new URL(fetch.mock.calls[0][0])
-    expect(url.origin + url.pathname).toBe(
-      'http://localhost:3001/appliances'
-    )
+    expect(url.origin + url.pathname).toBe('http://localhost:3001/appliances')
     expect(url.searchParams.get('q')).toBe('stove')
     expect(url.searchParams.getAll('certifiedIn')).toEqual(['england', 'wales'])
     expect(url.searchParams.getAll('fuelsAllowed')).toEqual(['wood logs'])

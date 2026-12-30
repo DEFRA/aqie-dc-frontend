@@ -169,6 +169,77 @@ describe('finderController – appliances', () => {
     ])
   })
 
+  it('formats the total and passes the search term to filters', async () => {
+    const { searchAppliances } = await import('../common/api/api.js')
+    const { buildFinderFilterState } = await import('./filters.js')
+    searchAppliances.mockResolvedValueOnce({
+      data: [
+        {
+          id: 1,
+          companyName: 'firepower heating',
+          fullAddress: ['Firepower Heating', '1 Test Street', 'Leeds']
+        },
+        { id: 2, companyName: '' }
+      ],
+      pagination: { page: 1, limit: 10, total: 3358, totalPages: 336 }
+    })
+
+    const resp = await finderController.handler(
+      makeRequest({ search: 'arrow' }),
+      makeH()
+    )
+
+    expect(resp.model.pageSpecificRecords[0].manufacturerAddress).toBe('')
+    expect(resp.model.formattedTotalRecords).toBe('3,358')
+    expect(buildFinderFilterState).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'appliances', searchQuery: 'arrow' })
+    )
+    expect(resp.model.showManufacturerAddress).toBe(false)
+  })
+
+  it('hides the full manufacturer address when a filter is applied', async () => {
+    const { searchAppliances } = await import('../common/api/api.js')
+    searchAppliances.mockResolvedValueOnce({
+      data: [
+        {
+          id: 1,
+          companyName: 'firepower heating',
+          fullAddress: ['Firepower Heating', '1 Test Street', 'Leeds']
+        }
+      ],
+      pagination: { page: 1, limit: 10, total: 1, totalPages: 1 }
+    })
+
+    const resp = await finderController.handler(
+      makeRequest({ certifiedIn: 'england' }),
+      makeH()
+    )
+
+    expect(resp.model.showManufacturerAddress).toBe(false)
+    expect(resp.model.pageSpecificRecords[0].manufacturerAddress).toBe('')
+  })
+
+  it('shows the full manufacturer address by default', async () => {
+    const { searchAppliances } = await import('../common/api/api.js')
+    searchAppliances.mockResolvedValueOnce({
+      data: [
+        {
+          id: 1,
+          companyName: 'firepower heating',
+          fullAddress: ['Firepower Heating', '', 'Leeds', 'LS1 1AA']
+        }
+      ],
+      pagination: { page: 1, limit: 10, total: 1, totalPages: 1 }
+    })
+
+    const resp = await finderController.handler(makeRequest(), makeH())
+
+    expect(resp.model.showManufacturerAddress).toBe(true)
+    expect(resp.model.pageSpecificRecords[0].manufacturerAddress).toBe(
+      'Firepower Heating, Leeds, LS1 1AA'
+    )
+  })
+
   it('handles sanitized search query in URLs', async () => {
     const { searchAppliances } = await import('../common/api/api.js')
     searchAppliances.mockResolvedValueOnce({
@@ -250,7 +321,8 @@ describe('finderController – filter state integration', () => {
     expect(buildFinderFilterState).toHaveBeenCalledWith({
       query: request.query,
       type: 'appliances',
-      language: 'en'
+      language: 'en',
+      searchQuery: ''
     })
     expect(resp.model.selectedFilters).toEqual({ a: 1 })
     expect(resp.model.certifiedInOptions).toEqual(['GB', 'Wales'])

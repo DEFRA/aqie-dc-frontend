@@ -1,18 +1,33 @@
 {% extends 'layouts/page.njk' %}
 
 {% block content %}
-  <div class="govuk-grid-row">
+  <div class="govuk-grid-row{% if type === 'appliances' %} govuk-!-margin-bottom-5{% endif %}">
     <div class="govuk-grid-column-two-thirds">
       <h1 class="govuk-heading-xl">{{ heading }}</h1>
-      {% for description in descriptions %}
-        <p class="govuk-body">
-          {% if description.isPlainText %}
-            {{ description.text }}
-          {% else %}
-            {{ description.text }}<a href="{{ description.linkHref }}" class="govuk-link" target="_blank" >{{ description.linkText }}</a>.
-          {% endif %}
+      {% if type === 'appliances' %}
+        <p class="govuk-body-s govuk-!-margin-bottom-2">
+          {{ fromLabel }} <a href="{{ department.href }}" class="govuk-link">{{ department.text }}</a>
         </p>
-      {% endfor %}
+        <p class="govuk-body-s govuk-!-margin-bottom-9">{{ lastUpdatedLabel }} {{ lastUpdatedDate }}</p>
+        <p class="govuk-body">{{ appLinkedText({ segments: introParagraph }) }}</p>
+        <ul class="govuk-list govuk-list--bullet">
+          {% for option in introOptions %}
+            <li>{{ appLinkedText({ segments: option }) }}</li>
+          {% endfor %}
+        </ul>
+        <p class="govuk-body">{{ appLinkedText({ segments: fuelGuidanceParagraph }) }}</p>
+        <p class="govuk-body">{{ appLinkedText({ segments: certificationParagraph }) }}</p>
+      {% else %}
+        {% for description in descriptions %}
+          <p class="govuk-body">
+            {% if description.isPlainText %}
+              {{ description.text }}
+            {% else %}
+              {{ description.text }}<a href="{{ description.linkHref }}" class="govuk-link" target="_blank" >{{ description.linkText }}</a>.
+            {% endif %}
+          </p>
+        {% endfor %}
+      {% endif %}
     </div>
   </div>
 
@@ -20,64 +35,81 @@
     <div class="govuk-grid-column-one-third">
 
       <form method="get" action="/finder/{{ type }}/{{ language }}" id="filter-form">
-        <div class="govuk-form-group">
-          <label class="govuk-label govuk-label--m" for="search">
-            Search
-          </label>
-          <input class="govuk-input govuk-!-width-two-thirds" id="search" name="search" type="text" value="{{sanitizedSearchQuery| escape}}">
-          {{ govukButton({
-            text: "Search",
-            type: "submit"
-          }) }}
-        </div>
-        {# --- Filter options at the side --- #}
+        {% if type === 'appliances' %}
+          <div class="govuk-form-group">
+            <label class="govuk-label govuk-label--m" for="search">{{ searchHeading }}</label>
+            <div class="govuk-button-group">
+              <input class="govuk-input govuk-!-width-two-thirds" id="search" name="search" type="text" value="{{ sanitizedSearchQuery | escape }}">
+              {{ govukButton({
+                text: searchButton,
+                type: "submit",
+                classes: "govuk-!-margin-0 govuk-!-margin-left-1",
+                attributes: {
+                  "data-test-id": "search-button"
+                }
+              }) }}
+            </div>
+          </div>
 
-        {%- set filterOptionsHtml %}
-          {{ govukDetails({
-            summaryText: authorisedIn,
-            open: false,
-            html: govukCheckboxes({
-              idPrefix: "certifiedIn",
-              name: "certifiedIn",
-              classes: "govuk-checkboxes--small",
-              items: certifiedInOptions
-            })
+          {{ govukCheckboxes({
+            idPrefix: "certifiedIn",
+            name: "certifiedIn",
+            classes: "govuk-checkboxes--small",
+            fieldset: {
+              legend: {
+                text: filterByCountry,
+                classes: "govuk-fieldset__legend--s"
+              }
+            },
+            items: certifiedInOptions
           }) }}
 
-          {% if type === 'appliances' %}
+          <div class="govuk-form-group">
+            {{ govukButton({
+              text: applyFilter,
+              type: "submit",
+              attributes: {
+                "data-test-id": "submit-button"
+              }
+            }) }}
+          </div>
+        {% else %}
+          <div class="govuk-form-group">
+            <label class="govuk-label govuk-label--m" for="search">
+              Search
+            </label>
+            <input class="govuk-input govuk-!-width-two-thirds" id="search" name="search" type="text" value="{{sanitizedSearchQuery| escape}}">
+            {{ govukButton({
+              text: "Search",
+              type: "submit"
+            }) }}
+          </div>
+          {# --- Filter options at the side --- #}
+
+          {%- set filterOptionsHtml %}
             {{ govukDetails({
-              summaryText: fuelsAllowed,
+              summaryText: authorisedIn,
               open: false,
               html: govukCheckboxes({
-                idPrefix: "fuelsAllowed",
-                name: "fuelsAllowed",
+                idPrefix: "certifiedIn",
+                name: "certifiedIn",
                 classes: "govuk-checkboxes--small",
-                items: fuelsAllowedOptions
+                items: certifiedInOptions
               })
             }) }}
 
-            {{ govukDetails({
-              summaryText: applianceType,
-              open: false,
-              html: govukCheckboxes({
-              idPrefix: "applianceType",
-              name: "applianceType",
-              classes: "govuk-checkboxes--small",
-              items: applianceTypeOptions
-            })
-            }) }}
-          {% endif %}
-        {% endset -%}
+          {% endset -%}
 
-        {{ appFilter({
-          submit: {
-            attributes: {
-                "data-test-id": "submit-button"
-            }
-          },
-          optionsHtml: filterOptionsHtml
-        }) }}
-        {# --- End filter options at the side --- #}
+          {{ appFilter({
+            submit: {
+              attributes: {
+                  "data-test-id": "submit-button"
+              }
+            },
+            optionsHtml: filterOptionsHtml
+          }) }}
+          {# --- End filter options at the side --- #}
+        {% endif %}
       </form>
     </div>
     <div class="govuk-grid-column-two-thirds">
@@ -89,24 +121,29 @@
       {% endif %}
       {# --- End selected filters at the top --- #}
       {% if pageSpecificRecords.length > 0 %}
-        <p class="govuk-body">
-           <strong>{{showing}} {{ (currentPage - 1) * ITEMS_PER_PAGE + 1 }} {{to}} {{ pageEndRecord }} {{of}} {{ totalRecords }} {{records}}</strong>
-        </p>
-        <hr class="govuk-section-break govuk-section-break--visible">
         {% if type === 'appliances' %}
-          {% for pageSpecificRecord in pageSpecificRecords %}
-            <div class="govuk-!-margin-bottom-1">
-              <h3 class="govuk-heading-m govuk-!-margin-top-1">
-                <a href="/details/appliances/{{pageSpecificRecord.id}}/{{language}}" class="govuk-link">{{ pageSpecificRecord.name }}</a>
-              </h3>
-              <p class="govuk-body"><strong>{{manufacturedBy}} {{ pageSpecificRecord.companyName }}</strong></p>
-              <p class="govuk-body">{{fuelsAllowed}}: {{ pageSpecificRecord.items }} </p>
-              <p class="govuk-body">{{applianceType}}: {{ pageSpecificRecord.type }}</p>
-              <p class="govuk-body">{{authorisedIn}}: {{ pageSpecificRecord.certifiedIn }}</p>
-            </div>
-            <hr class="govuk-section-break govuk-section-break--visible">
-          {% endfor %}
+          <p class="govuk-body govuk-!-margin-top-5">{{ showing }} {{ (currentPage - 1) * ITEMS_PER_PAGE + 1 }} {{ to }} {{ pageEndRecord }} {{ of }} {{ formattedTotalRecords }} {{ records }}</p>
+          <hr class="govuk-section-break govuk-section-break--s govuk-section-break--visible">
+          <ul class="govuk-list">
+            {% for pageSpecificRecord in pageSpecificRecords %}
+              <li>
+                <h3 class="govuk-heading-m">
+                  <a href="/details/appliances/{{ pageSpecificRecord.id }}/{{ language }}" class="govuk-link">{{ pageSpecificRecord.name }}</a>
+                </h3>
+                <p class="govuk-body">
+                  {{ manufacturedBy }} {{ pageSpecificRecord.companyName }}{% if showManufacturerAddress and pageSpecificRecord.manufacturerAddress %}, {{ pageSpecificRecord.manufacturerAddress }}{% endif %}
+                </p>
+                <p class="govuk-body-s govuk-!-margin-bottom-1">{{ authorisedIn }}: {{ pageSpecificRecord.certifiedIn }}</p>
+                <p class="govuk-body-s govuk-!-margin-bottom-1">{{ fuelsAllowed }}: {{ pageSpecificRecord.items }}</p>
+                <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
+              </li>
+            {% endfor %}
+          </ul>
         {% else %}
+          <p class="govuk-body">
+             <strong>{{showing}} {{ (currentPage - 1) * ITEMS_PER_PAGE + 1 }} {{to}} {{ pageEndRecord }} {{of}} {{ totalRecords }} {{records}}</strong>
+          </p>
+          <hr class="govuk-section-break govuk-section-break--visible">
           {% for pageSpecificRecord in pageSpecificRecords %}
             <div class="govuk-!-margin-bottom-1">
               <h3 class="govuk-heading-m govuk-!-margin-top-1">
@@ -137,15 +174,15 @@
             <ul class="govuk-pagination__list">
               {% for link in paginationLinks %}
                 {% if link.isCurrent %}
-                  <li class="govuk-pagination__item govuk-pagination__item--current" aria-current="page">
-                    <a class="govuk-link govuk-pagination__link" href="#" aria-label={{ link.text }}>
+                  <li class="govuk-pagination__item govuk-pagination__item--current">
+                    <a class="govuk-link govuk-pagination__link" href="#" aria-label="Page {{ link.text }}" aria-current="page">
                       {{ link.text }}
                     </a>
                   </li>
                 {% else %}
                     {% if link.href %}
                       <li class="govuk-pagination__item">
-                        <a class="govuk-link govuk-pagination__link" href="{{ link.href }}" aria-label={{ link.text }}>
+                        <a class="govuk-link govuk-pagination__link" href="{{ link.href }}" aria-label="Page {{ link.text }}">
                           {{ link.text }}
                         </a>
                     {% else %}

@@ -1,16 +1,16 @@
-import { fetchAll, searchAppliances, searchFuels } from '../common/api/api.js'
+import { searchAppliances, searchFuels } from '../common/api/api.js'
 import { finderContent } from './content.js'
 import {
-  singularize,
   sanitizeText,
   translate,
   textFieldSchema,
   toProperCase,
   buildLanguageToggleHref
 } from '../common/util.js'
-import { applyFinderFilters, buildFinderFilterState } from './filters.js'
+import { buildFinderFilterState } from './filters.js'
 
 export const ITEMS_PER_PAGE = 10
+const numberFormatter = new Intl.NumberFormat('en-GB')
 const EllipsicalPageLimit = 3 // Number of pages to show before and after current page when using ellipses
 
 const cleanQuery = (query) => {
@@ -153,10 +153,23 @@ export const finderController = {
     const filterState = buildFinderFilterState({
       query: request.query,
       type,
-      language
+      language,
+      searchQuery: sanitizedSearchQuery
     })
 
-    handleTranslationAndCase(type, pageSpecificRecords, language)
+    const showManufacturerAddress =
+      type === 'appliances' &&
+      sanitizedSearchQuery === '' &&
+      !request.query.certifiedIn &&
+      !request.query.fuelsAllowed &&
+      !request.query.applianceType
+
+    handleTranslationAndCase(
+      type,
+      pageSpecificRecords,
+      language,
+      showManufacturerAddress
+    )
     const { paginationLinks, previousPageUrl, nextPageUrl, languageHref } =
       buildLinks(
         validPage,
@@ -176,6 +189,7 @@ export const finderController = {
       sanitizedSearchQuery,
       pageSpecificRecords,
       totalRecords,
+      formattedTotalRecords: numberFormatter.format(totalRecords),
       currentPage: validPage,
       totalPages,
       paginationLinks,
@@ -189,19 +203,29 @@ export const finderController = {
       selectedFilters: filterState.selectedFilters,
       certifiedInOptions: filterState.certifiedInOptions,
       fuelsAllowedOptions: filterState.fuelsAllowedOptions,
-      applianceTypeOptions: filterState.applianceTypeOptions
+      applianceTypeOptions: filterState.applianceTypeOptions,
+      showManufacturerAddress
     })
   }
 }
 
 // Apply proper case formatting for display
-const handleTranslationAndCase = (type, pageSpecificRecords, language) => {
+const handleTranslationAndCase = (
+  type,
+  pageSpecificRecords,
+  language,
+  showManufacturerAddress = false
+) => {
   if (type === 'appliances') {
     pageSpecificRecords.forEach((item) => {
       item.items = translate('fuels', item.items, language)
       item.companyName = toProperCase(item.companyName)
       item.type = translate('applianceTypes', item.type, language)
       item.certifiedIn = translate('countries', item.certifiedIn, language)
+      item.manufacturerAddress =
+        showManufacturerAddress && Array.isArray(item.fullAddress)
+          ? item.fullAddress.filter(Boolean).join(', ')
+          : ''
     })
   } else {
     pageSpecificRecords.forEach((item) => {

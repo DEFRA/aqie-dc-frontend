@@ -1,0 +1,8 @@
+{#- Renders text segments inline, linking any segment that has an href -#}
+{%- for segment in params.segments -%}
+  {%- if segment.href -%}
+    <a class="govuk-link" href="{{ segment.href }}">{{ segment.text }}</a>
+  {%- else -%}
+    {{ segment.text }}
+  {%- endif -%}
+{%- endfor -%}

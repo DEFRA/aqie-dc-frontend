@@ -136,11 +136,7 @@ export async function searchAppliances({
   }
 }
 
-export async function searchFuels({
-  query = '',
-  page = 1,
-  limit = 10
-} = {}) {
+export async function searchFuels({ query = '', page = 1, limit = 10 } = {}) {
   const base = config.get('backend.url').replace(/\/$/, '')
   const params = new URLSearchParams({
     page: String(page),
