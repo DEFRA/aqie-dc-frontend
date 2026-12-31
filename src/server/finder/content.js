@@ -4,92 +4,150 @@
 
 import { config } from '../../config/config.js'
 
-// Appliance finder content. Paragraphs are lists of segments so the template can
-// render inline links without embedding copy: { text } or { text, href }.
-// `t` applies the language placeholder until Welsh translations are supplied.
-const buildApplianceContent = (language, t) => ({
-  pageTitle: t(
-    'Check if a stove or other solid fuel appliance is certified for use in smoke control areas'
-  ),
-  heading: t(
-    'Check if a stove or other solid fuel appliance is certified for use in smoke control areas'
-  ),
-  fromLabel: t('From:'),
-  department: {
-    text: t('Department for Environment, Food and Rural Affairs'),
-    href: config.get('DefraUrl')
-  },
-  lastUpdatedLabel: t('Last updated'),
-  lastUpdatedDate: t('14 January 2026'),
-  introParagraph: [
-    { text: t('When burning solid fuels (including wood) in ') },
-    { text: t('smoke control areas'), href: config.get('ScaUrl') },
-    { text: t(', you can either:') }
-  ],
-  introOptions: [
-    [
-      { text: t('burn a ') },
-      { text: t('certified fuel'), href: `/finder/fuels/${language}` },
-      { text: t(', or') }
-    ],
-    [
-      {
-        text: t(
-          'burn uncertified solid fuels (including wood) in a certified appliance'
-        )
-      }
-    ]
-  ],
-  fuelGuidanceParagraph: [
-    {
-      text: t(
-        'Only use fuels that your appliance is designed to burn. Wood fuels should contain '
-      )
-    },
-    {
-      text: t('20% moisture or less'),
-      href: config.get('ReadyToBurnMoistureUrl')
-    },
-    { text: t('. Find out more about burning wood at ') },
-    { text: t('Ready to Burn'), href: config.get('ReadyToBurnUrl') },
-    { text: '.' }
-  ],
-  certificationParagraph: [
-    { text: t('All the appliances on this list are certified appliances. ') },
-    {
-      text: t('Learn more about appliance certification'),
-      href: `/legal-basis-for-appliances/${language}`
-    },
-    { text: '.' }
-  ],
-  searchHeading: t('Search appliances'),
-  searchButton: t('Search'),
-  searchCategory: t('Search term:'),
-  removeSearchText: t('Remove this search term'),
-  selectedFiltersHeading: t('Search and filters'),
-  certifiedInCategory: t('Certified for use in:'),
-  filterByCountry: t('Filter by country (optional)'),
-  applyFilter: t('Apply filter'),
-  manufacturedBy: t('Manufactured by'),
-  fuelsAllowed: t('Fuels allowed'),
-  certifiedIn: t('Certified for use in'),
-  noResultsHeading: t(
-    'No results found. Check your search terms and applied filters.'
-  ),
-  noResultsDetail: t(
-    "If an appliance doesn't appear on this list, it is not certified for use in smoke control areas."
-  ),
-  showing: t('Showing'),
-  to: t('to'),
-  of: t('of'),
-  records: t('appliances'),
-  clearFilters: t('Clear search and filters')
-})
-
 export const finderContent = {
   appliances: {
-    en: buildApplianceContent('en', (text) => text),
-    cy: buildApplianceContent('cy', (text) => `${text}--CY`)
+    en: {
+      pageTitle:
+        'Check if a stove or other solid fuel appliance is certified for use in smoke control areas',
+      heading:
+        'Check if a stove or other solid fuel appliance is certified for use in smoke control areas',
+      fromLabel: 'From:',
+      department: {
+        text: 'Department for Environment, Food and Rural Affairs',
+        href: config.get('DefraUrl')
+      },
+      lastUpdatedLabel: 'Last updated',
+      lastUpdatedDate: '14 January 2026',
+      introParagraph: [
+        { text: 'When burning solid fuels (including wood) in ' },
+        { text: 'smoke control areas', href: config.get('ScaUrl') },
+        { text: ', you can either:' }
+      ],
+      introOptions: [
+        [
+          { text: 'burn a ' },
+          { text: 'certified fuel', href: '/finder/fuels/en' },
+          { text: ', or' }
+        ],
+        [
+          {
+            text: 'burn uncertified solid fuels (including wood) in a certified appliance'
+          }
+        ]
+      ],
+      fuelGuidanceParagraph: [
+        {
+          text: 'Only use fuels that your appliance is designed to burn. Wood fuels should contain '
+        },
+        {
+          text: '20% moisture or less',
+          href: config.get('ReadyToBurnMoistureUrl')
+        },
+        { text: '. Find out more about burning wood at ' },
+        { text: 'Ready to Burn', href: config.get('ReadyToBurnUrl') },
+        { text: '.' }
+      ],
+      certificationParagraph: [
+        { text: 'All the appliances on this list are certified appliances. ' },
+        {
+          text: 'Learn more about appliance certification',
+          href: '/legal-basis-for-appliances/en'
+        },
+        { text: '.' }
+      ],
+      searchHeading: 'Search appliances',
+      searchButton: 'Search',
+      searchCategory: 'Search term:',
+      removeSearchText: 'Remove this search term',
+      selectedFiltersHeading: 'Search and filters',
+      certifiedInCategory: 'Certified for use in:',
+      filterByCountry: 'Filter by country (optional)',
+      applyFilter: 'Apply filter',
+      manufacturedBy: 'Manufactured by',
+      fuelsAllowed: 'Fuels allowed',
+      certifiedIn: 'Certified for use in',
+      noResultsHeading:
+        'No results found. Check your search terms and applied filters.',
+      noResultsDetail:
+        "If an appliance doesn't appear on this list, it is not certified for use in smoke control areas.",
+      showing: 'Showing',
+      to: 'to',
+      of: 'of',
+      records: 'appliances',
+      clearFilters: 'Clear search and filters'
+    },
+    cy: {
+      pageTitle:
+        'Check if a stove or other solid fuel appliance is certified for use in smoke control areas--CY',
+      heading:
+        'Check if a stove or other solid fuel appliance is certified for use in smoke control areas--CY',
+      fromLabel: 'From:--CY',
+      department: {
+        text: 'Department for Environment, Food and Rural Affairs--CY',
+        href: config.get('DefraUrl')
+      },
+      lastUpdatedLabel: 'Last updated--CY',
+      lastUpdatedDate: '14 January 2026--CY',
+      introParagraph: [
+        { text: 'When burning solid fuels (including wood) in --CY' },
+        { text: 'smoke control areas--CY', href: config.get('ScaUrl') },
+        { text: ', you can either:--CY' }
+      ],
+      introOptions: [
+        [
+          { text: 'burn a --CY' },
+          { text: 'certified fuel--CY', href: '/finder/fuels/cy' },
+          { text: ', or--CY' }
+        ],
+        [
+          {
+            text: 'burn uncertified solid fuels (including wood) in a certified appliance--CY'
+          }
+        ]
+      ],
+      fuelGuidanceParagraph: [
+        {
+          text: 'Only use fuels that your appliance is designed to burn. Wood fuels should contain --CY'
+        },
+        {
+          text: '20% moisture or less--CY',
+          href: config.get('ReadyToBurnMoistureUrl')
+        },
+        { text: '. Find out more about burning wood at --CY' },
+        { text: 'Ready to Burn--CY', href: config.get('ReadyToBurnUrl') },
+        { text: '.--CY' }
+      ],
+      certificationParagraph: [
+        {
+          text: 'All the appliances on this list are certified appliances. --CY'
+        },
+        {
+          text: 'Learn more about appliance certification--CY',
+          href: '/legal-basis-for-appliances/cy'
+        },
+        { text: '.--CY' }
+      ],
+      searchHeading: 'Search appliances--CY',
+      searchButton: 'Search--CY',
+      searchCategory: 'Search term:--CY',
+      removeSearchText: 'Remove this search term--CY',
+      selectedFiltersHeading: 'Search and filters--CY',
+      certifiedInCategory: 'Certified for use in:--CY',
+      filterByCountry: 'Filter by country (optional)--CY',
+      applyFilter: 'Apply filter--CY',
+      manufacturedBy: 'Manufactured by--CY',
+      fuelsAllowed: 'Fuels allowed--CY',
+      certifiedIn: 'Certified for use in--CY',
+      noResultsHeading:
+        'No results found. Check your search terms and applied filters.--CY',
+      noResultsDetail:
+        "If an appliance doesn't appear on this list, it is not certified for use in smoke control areas.--CY",
+      showing: 'Showing--CY',
+      to: 'to--CY',
+      of: 'of--CY',
+      records: 'appliances--CY',
+      clearFilters: 'Clear search and filters--CY'
+    }
   },
   fuels: {
     en: {

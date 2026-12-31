@@ -52,8 +52,15 @@ describe('finderContent', async () => {
   it('links appliances/cy content to Welsh internal pages', () => {
     const c = finderContent.appliances.cy
     expect(c.introOptions[0][1].href).toBe('/finder/fuels/cy')
+    expect(c.introOptions[0][1].text).toBe('certified fuel--CY')
     expect(c.certificationParagraph[1].href).toBe(
       '/legal-basis-for-appliances/cy'
+    )
+    expect(c.certificationParagraph[1].text).toBe(
+      'Learn more about appliance certification--CY'
+    )
+    expect(c.department.text).toBe(
+      'Department for Environment, Food and Rural Affairs--CY'
     )
   })
 
