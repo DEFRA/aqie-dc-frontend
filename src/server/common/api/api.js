@@ -86,8 +86,6 @@ const EMPTY_SEARCH_RESULT = {
 export async function searchAppliances({
   query = '',
   certifiedIn = [],
-  fuelsAllowed = [],
-  applianceType = [],
   page = 1,
   limit = 10
 } = {}) {
@@ -100,8 +98,6 @@ export async function searchAppliances({
     params.set('q', query)
   }
   certifiedIn.forEach((value) => params.append('certifiedIn', value))
-  fuelsAllowed.forEach((value) => params.append('fuelsAllowed', value))
-  applianceType.forEach((value) => params.append('applianceType', value))
   const url = `${base}/appliances?${params.toString()}`
 
   try {
@@ -136,11 +132,7 @@ export async function searchAppliances({
   }
 }
 
-export async function searchFuels({
-  query = '',
-  page = 1,
-  limit = 10
-} = {}) {
+export async function searchFuels({ query = '', page = 1, limit = 10 } = {}) {
   const base = config.get('backend.url').replace(/\/$/, '')
   const params = new URLSearchParams({
     page: String(page),

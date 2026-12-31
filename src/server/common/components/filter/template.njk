@@ -2,11 +2,13 @@
 
 <div class="app-filter" {%- for attribute, value in params.attributes %} {{ attribute }}="{{ value }}"{% endfor %}>
 
+  {% if params.heading %}
   <div class="app-filter__header">
     <div class="app-filter__header-title">
       <h2 class="govuk-heading-m">{{ params.heading.html | safe if params.heading.html else params.heading.text }}</h2>
     </div>
   </div>
+  {% endif %}
 
   <div class="app-filter__content">
 
@@ -15,9 +17,11 @@
 
         <div class="app-filter__selected-heading">
           <div class="app-filter__heading-title">
+            {% if params.selectedFilters.heading %}
             <h2 class="govuk-heading-m">
               {{ params.selectedFilters.heading.html | safe if params.selectedFilters.heading.html else params.selectedFilters.heading.text }}
             </h2>
+            {% endif %}
           </div>
 
           <div class="app-filter__heading-action">
@@ -38,7 +42,7 @@
             {% for item in category.items %}
               <li>
                 <a class="app-filter__tag" href="{{ item.href }}">
-                  <span class="govuk-visually-hidden">Remove this filter</span> {{ item.text }}
+                  <span class="govuk-visually-hidden">{{ item.removeText if item.removeText else "Remove this filter" }}</span> {{ item.text }}
                 </a>
               </li>
             {% endfor %}
@@ -48,15 +52,13 @@
       </div>
     {% endif %}
 
+    {% if params.optionsHtml %}
     <div class="app-filter__options">
-       {% if params.optionsHtml %}
-       {{ params.optionsHtml | safe }}
+      {{ params.optionsHtml | safe }}
       {{ govukButton({
         text: params.submit.text if params.submit.text else "Apply filters",
         attributes: params.submit.attributes
       }) }}
-
-      
     </div>
     {% endif %}
 

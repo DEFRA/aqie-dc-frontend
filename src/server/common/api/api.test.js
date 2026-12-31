@@ -483,17 +483,13 @@ describe('searchAppliances', () => {
     const result = await searchAppliances({
       query: 'stove',
       certifiedIn: ['england', 'wales'],
-      fuelsAllowed: ['wood logs'],
       page: 2
     })
 
     const url = new URL(fetch.mock.calls[0][0])
-    expect(url.origin + url.pathname).toBe(
-      'http://localhost:3001/appliances'
-    )
+    expect(url.origin + url.pathname).toBe('http://localhost:3001/appliances')
     expect(url.searchParams.get('q')).toBe('stove')
     expect(url.searchParams.getAll('certifiedIn')).toEqual(['england', 'wales'])
-    expect(url.searchParams.getAll('fuelsAllowed')).toEqual(['wood logs'])
     expect(url.searchParams.get('page')).toBe('2')
     expect(result.data[0]).toMatchObject({
       companyName: 'tesla',

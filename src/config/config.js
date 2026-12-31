@@ -247,6 +247,19 @@ export const config = convict({
     format: 'url',
     default: 'https://www.gov.uk/smoke-control-area-rules',
     env: 'SCA_URL'
+  },
+  ReadyToBurnUrl: {
+    doc: 'Ready to Burn scheme URL',
+    format: 'url',
+    default: 'https://www.readytoburn.org/',
+    env: 'READY_TO_BURN_URL'
+  },
+  ReadyToBurnMoistureUrl: {
+    doc: 'Ready to Burn guidance on measuring firewood moisture content',
+    format: 'url',
+    default:
+      'https://www.readytoburn.org/consumers/advice-hub/measuring-firewood-moisture-content/',
+    env: 'READY_TO_BURN_MOISTURE_URL'
   }
 })
 
